@@ -239,8 +239,8 @@
     "watch": "tsc -watch -p ./"
   },
   "devDependencies": {
-    "@cyclonedx/cyclonedx-npm": "6.0.1",
-    "@vscode/vsce": "3.9.2",
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
+    "@vscode/vsce": "4.1.1",
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
     "typescript": "^5.3.3"
