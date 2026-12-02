@@ -239,7 +239,7 @@
     "watch": "tsc -watch -p ./"
   },
   "devDependencies": {
-    "@cyclonedx/cyclonedx-npm": "6.0.1",
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@vscode/vsce": "3.9.2",
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
