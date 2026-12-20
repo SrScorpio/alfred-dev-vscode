@@ -149,8 +149,10 @@ export function registerCommands(
   });
 
   const refreshStatusCommand = vscode.commands.registerCommand('alfred-dev.refreshStatus', () => {
-    statusProvider.refresh();
-    vscode.window.showInformationMessage('Estado de Alfred Dev actualizado.');
+    refreshStatus({
+      refresh: () => statusProvider.refresh(),
+      showInformation: (message) => vscode.window.showInformationMessage(message),
+    });
   });
 
   const openChatCommand = vscode.commands.registerCommand('alfred-dev.openChat', () => {
@@ -212,8 +214,8 @@ export function registerCommands(
     const configuration = vscode.workspace.getConfiguration('alfred-dev');
     const selectedProfile = configuration.get<ModelProfile>('modelProfile', 'luna');
     const selected = await vscode.window.showQuickPick(getModelProfileItems(selectedProfile), {
-      placeHolder: 'Selecciona el perfil de modelo para Alfred Dev',
-      title: 'Perfil de modelo',
+      placeHolder: 'Selecciona el perfil de modelo para Alfred Dev (preferencia de interfaz; no modifica los modelos de los agentes)',
+      title: 'Perfil de modelo (preferencia de interfaz)',
     });
 
     if (!selected) {
@@ -221,7 +223,9 @@ export function registerCommands(
     }
 
     await configuration.update('modelProfile', selected.profile, vscode.ConfigurationTarget.Global);
-    vscode.window.showInformationMessage(`Perfil de modelo guardado: ${selected.label}.`);
+    vscode.window.showInformationMessage(
+      `Perfil de modelo guardado: ${selected.label}. Preferencia de interfaz; no modifica los modelos de los agentes.`,
+    );
   });
 
   const selectChatModelCommand = vscode.commands.registerCommand('alfred-dev.selectChatModel', async () => {
@@ -442,6 +446,26 @@ export function registerCommands(
     ralphAnnounceIdentityCommand,
   );
 }
+
+export interface RefreshStatusDeps {
+  refresh: () => void;
+  showInformation: (message: string) => unknown;
+}
+
+/**
+ * Refresca el proveedor de estado del TreeView y confirma al usuario.
+ *
+ * Extraída del registro del comando para poder testear el comportamiento
+ * (refrescar + avisar) sin VS Code.
+ *
+ * @param deps Adaptadores de refresco y de aviso al usuario.
+ * @returns `void`.
+ */
+export function refreshStatus(deps: RefreshStatusDeps): void {
+  deps.refresh();
+  deps.showInformation('Estado de Alfred Dev actualizado.');
+}
+
 async function executeMemory(action: () => Promise<void>): Promise<void> {
   try {
     await action();

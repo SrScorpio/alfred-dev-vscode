@@ -11,13 +11,20 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 - El VSIX incluye el catálogo (`catalog/`: 12 agentes, skills de proceso, instrucciones y plantillas). Al activarse copia los agentes a `~/.copilot/agents` y ofrece **Alfred Dev: Instalar agentes** para repetirlo. Recargar la ventana los muestra en el selector del chat.
 - Los prompts de `alfred` y `product-owner` registran cada historia en el tablero de Ralph cuando Ralph está activa, con label explícito `github:#N` y sin editar `prd.json` salvo autorización del maintainer.
+- Contrato `tests/incident-template.test.js`: `incident-response` referencia la plantilla `docs/project/incidents/YYYY-MM-DD-slug.md`, que contiene responsable y fecha del postmortem. La skill apunta a esa plantilla para los criterios de éxito y los responsables de fase.
+- `disable-model-invocation: true` en el frontmatter de `incident-response` y `pr-workflow`, en paridad con los originales de Claude. Su efecto en tiempo de ejecución no es verificable offline; aquí es paridad declarativa.
 
 ### Changed
 
 - `docs/project/status.md` describe el ship 0.9.0. ISSUE-003 e ISSUE-005 del backlog local pasan a `completed`.
 - ADR-004: el trabajo que cruza de repo se registra solo en alfred-dev-vscode.
+- `modelProfile` se etiqueta como preferencia de interfaz (selector, Ajustes y README): preferencia de interfaz; no modifica los modelos de los agentes. Sin cambio de comportamiento ni de claves persistidas.
+- Correcciones de documentación: la fila `lucius` del README refleja su cadena `Luna → Grok 4.6 → GLM`; README y `docs/vsix.md` declaran el catálogo real del VSIX (agentes, skills de proceso, instrucciones y plantillas; solo quedan fuera las skills de stack); el README declara la copia de instrucciones globales de este repo canónica para este port.
 
 ### Fixed
+
+- El `Disposable` del TreeView de estado entra en `context.subscriptions` al registrarse, como el resto de la extensión.
+- Paridad de `install.ps1` con `install.sh`: rama no interactiva (global, solo agentes + soporte) ante `-NonInteractive` o entrada redirigida, remedio en el aviso de duplicados y retirada del directorio `templates` vacío al desinstalar.
 
 ## [0.9.0] - 2026-10-03
 

@@ -6,8 +6,13 @@
 #   3) Desinstalar
 # Tras 1 o 2 elige el paquete. Siempre se copian instructions + templates.
 #
+# Sin terminal interactiva (scripts/CI) o con -NonInteractive se instala
+# global, solo agentes, sin preguntar.
+#
 # Alternativa sin descargar nada (repo publicado en GitHub):
 #   Paleta de comandos -> "Chat: Install Plugin From Source" -> URL del repo
+
+param([switch]$NonInteractive)
 
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -72,6 +77,10 @@ function Remove-Soporte($destInstructions, $destTemplates) {
         foreach ($name in @("adr.md","threat-model.md","compliance.md","sbom.md","status.md","copilot-instructions.md")) {
             $p = Join-Path $destTemplates $name
             if (Test-Path $p) { Remove-Item $p }
+        }
+        # Como el rmdir de install.sh: solo si queda vacia tras retirar las nuestras.
+        if (-not (Get-ChildItem -LiteralPath $destTemplates -Force | Select-Object -First 1)) {
+            Remove-Item $destTemplates -Force -ErrorAction SilentlyContinue
         }
         Write-Host "[ok] plantillas retiradas de $destTemplates" -ForegroundColor Green
     }
@@ -148,6 +157,7 @@ function Install-ProyectoAlfred {
     Write-Host "      (solo ese proyecto; commitea .github\ para compartirlo con el equipo)"
     if (Test-Path "$GlobalAgents\alfred.agent.md") {
         Write-Host "[aviso] Tambien tienes los agentes a nivel usuario: en este proyecto saldran duplicados." -ForegroundColor Yellow
+        Write-Host "        Desinstala el global (opcion 3) o borra .github\agents\ de este proyecto."
     }
     return $true
 }
@@ -192,6 +202,15 @@ if (-not ((Test-Path "$ScriptDir\plugin.json") -and (Test-Path "$ScriptDir\agent
 
 Write-Host "Alfred Dev for VS Code — instalador" -ForegroundColor Green
 Write-Host "------------------------------------"
+
+# --- Sin terminal interactiva (scripts/CI): global, solo agentes + soporte -----
+if ($NonInteractive -or [Console]::IsInputRedirected) {
+    $script:Paquete = "agentes"
+    Apply-Paquete $GlobalAgents $GlobalSkills
+    Copy-Soporte $UserInstructions $GlobalTemplates
+    Write-Host "      (CI / no interactivo: agentes + instructions + templates)"
+    exit 0
+}
 
 :menu while ($true) {
     Write-Host ""

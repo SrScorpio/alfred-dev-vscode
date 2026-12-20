@@ -22,7 +22,7 @@ Adaptación a los mecanismos nativos de VS Code: custom agents (`.agent.md`), ha
 | `qa-engineer` | El Rompe-cosas | Code review, test plans, exploratorio, regresión, revisión de PRs | Terra → Grok 4.6 → GLM |
 | `tech-writer` | El Escriba | Documentación de código y de proyecto | Luna → Grok 4.6 → GLM |
 | `devops-engineer` | El Fontanero | Docker, CI/CD, despliegue, monitoring | Luna → Grok 4.6 → GLM |
-| `lucius` | El Director Técnico Externo | Segunda opinión en solo lectura (`search`; Codex CLI opcional) | Luna |
+| `lucius` | El Director Técnico Externo | Segunda opinión en solo lectura (`search`; Codex CLI opcional) | Luna → Grok 4.6 → GLM |
 | `seo-specialist` *(opcional)* | El Rastreador | Auditoría SEO, Core Web Vitals, gate de indexación (solo proyectos con web pública) | Luna → Grok 4.6 → GLM |
 
 Tres principios de diseño heredados de alfred-dev:
@@ -55,11 +55,14 @@ code --install-extension alfred-dev-vscode-0.9.0.vsix
 
 Esta extensión no se publica en Visual Studio Marketplace.
 
-El VSIX instala los agentes solo. Al activarse los copia a
-`~/.copilot/agents` y pide recargar la ventana: Copilot no los ve hasta
-entonces. Si no aparecen, paleta de comandos → **Alfred Dev: Instalar
-agentes** y recarga. Las skills de stack siguen siendo opcionales y se
-instalan con `install.ps1` (paquete Completas).
+Al activarse, el VSIX copia el catálogo que incluye (`catalog/`): los
+agentes a `~/.copilot/agents`, las skills de proceso a `~/.copilot/skills`,
+las instrucciones globales a la carpeta de instrucciones del usuario y las
+plantillas a `~/.copilot/alfred-dev/templates`, y pide recargar la
+ventana: Copilot no los ve hasta entonces. Solo quedan fuera las skills de
+stack, que siguen siendo opcionales y se instalan con `install.ps1`
+(paquete Completas). Si no aparecen, paleta de comandos → **Alfred Dev:
+Instalar agentes** y recarga.
 
 **Ralph Suite es opcional.** Los wrappers de paleta `alfred-dev.ralph.*`
 solo aparecen si Ralph está instalada y activa. Se honra
@@ -138,6 +141,11 @@ mismo repo: saldrían duplicados.
 
 Las instrucciones globales (`instructions/global-instructions.md.instructions.md`) se copian a `.github/instructions/` del proyecto que quieras.
 
+> Nota: la copia de las instrucciones globales de este repo
+> (`instructions/global-instructions.md.instructions.md`) es la canónica para este port;
+> su divergencia respecto a la copia de nivel superior del monorepo es
+> intencionada y está cubierta por tests.
+
 Para las **instrucciones del propio proyecto** (stack, innegociables) copia la plantilla instalada (`~/.copilot/alfred-dev/templates/copilot-instructions.md` o `.github/alfred-dev/templates/`) a la raíz como `AGENTS.md` y rellénala. El instalador **no** crea `AGENTS.md`. Si el proyecto ya tiene `plans/` o `docs/`, esa documentación manda.
 
 ## Rutas de documentación
@@ -198,8 +206,8 @@ error y usa el siguiente: es una lista YAML, el orden es la prioridad.
 La extensión nativa ofrece dos selectores distintos:
 
 - **Alfred Dev: Seleccionar perfil de modelo** guarda `alfred-dev.modelProfile`
-  como preferencia global (`luna`, `terra` o `sol`). Es la política de coste,
-  no el catálogo del chat, y no reescribe los arrays `model` de los agentes:
+  como preferencia global (`luna`, `terra` o `sol`): preferencia de interfaz; no modifica los modelos de los agentes.
+  Es una referencia de coste, no el catálogo del chat, y no reescribe los arrays `model`:
   VS Code no expone una API estable para cambiar ese frontmatter desde una
   extensión. No selecciona el modelo de Ralph Suite: Ralph lee
   `ralph-suite.modelProfiles` y no consulta `alfred-dev.modelProfile`.

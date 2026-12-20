@@ -1,6 +1,7 @@
 ---
 name: pr-workflow
 description: "Usar para abrir o completar una pull request con descripción, labels y enlace a issue. También: GitHub MCP, gh pr create, Closes #N, rama feat/fix."
+disable-model-invocation: true
 ---
 
 # Crear pull requests

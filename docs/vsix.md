@@ -35,7 +35,7 @@ Abre la Paleta de comandos y busca la categoría **Alfred Dev**:
 | **Alfred Dev: Pausar trabajo** | Abre el chat con un prompt `@alfred` para dejar handoff en la issue in-progress o en el snapshot. No implementa código. |
 | **Alfred Dev: Retomar trabajo** | Abre el chat con un prompt `@alfred` para continuar in-progress / in-review o el snapshot local. |
 | **Alfred Dev: Ajustes** | QuickPick: perfil de modelo, toggle de memoria, toggle de diagnósticos Secret Guard, instalar Secret Guard y explorar memoria local. Reutiliza comandos y settings existentes. |
-| **Alfred Dev: Seleccionar perfil de modelo** | Guarda el perfil elegido como ajuste global. |
+| **Alfred Dev: Seleccionar perfil de modelo** | Guarda el perfil elegido como ajuste global: preferencia de interfaz; no modifica los modelos de los agentes. |
 | **Alfred Dev: Abrir galería visual** | Muestra tres propuestas locales y guarda la elegida tras confirmación explícita. |
 | **Alfred Dev: Instalar Secret Guard pre-commit** | Instala voluntariamente el hook de detección de secretos del repositorio. |
 | **Alfred Dev: Guardar/Consultar/Buscar memoria local** | Usa el backend local opt-in también cuando el runtime no ofrece la API MCP. |
@@ -51,7 +51,8 @@ Abre la Paleta de comandos y busca la categoría **Alfred Dev**:
 El ajuste `alfred-dev.modelProfile` acepta `luna`, `terra` o `sol` y tiene
 `luna` como valor predeterminado. El comando **Alfred Dev: Seleccionar perfil
 de modelo** lo guarda con alcance **global**, por lo que es una preferencia
-de la instalación de VS Code y no de un agente o workspace concreto.
+de interfaz (de la instalación de VS Code, no de un agente o workspace
+concreto); no modifica los modelos de los agentes.
 
 Este selector es una referencia de coste y de uso para la interfaz. No
 reescribe ni selecciona dinámicamente los arrays `model` del frontmatter de
@@ -144,14 +145,19 @@ valida el CycloneDX reproducible con la herramienta local fijada en el lockfile.
 
 ## Contenido permitido del VSIX
 
-`.vscodeignore` aplica una allowlist al paquete. El VSIX contiene únicamente:
+`.vscodeignore` aplica una allowlist al paquete. El VSIX contiene:
 
 - `out/**/*.js`, el runtime compilado de la extensión;
 - `package.json`, el manifiesto de contribuciones de VS Code;
 - `README.md`, la documentación principal;
-- `LICENSE`, la licencia del proyecto.
+- `LICENSE`, la licencia del proyecto;
+- `catalog/**/*.md` y `catalog/**/*.json`, el catálogo que
+  `scripts/stage-catalog.js` prepara en `vscode:prepublish` (12 agentes,
+  skills de proceso de `skills/core/`, instrucciones y plantillas).
 
 Quedan excluidos, entre otros, `src/`, `tests/`, `docs/`, `agents/`, `skills/`,
 `instructions/`, `templates/`, `plugin.json`, los instaladores, los mapas de
 fuente, `.github/`, `.vscode/` y `node_modules/`. Por eso el VSIX distribuye la
-interfaz nativa y su runtime, no el catálogo completo de agentes y skills.
+interfaz nativa, su runtime y el catálogo de proceso; solo las skills de
+stack (`skills/stack/`) quedan fuera del VSIX y se instalan con los
+instaladores del repo.

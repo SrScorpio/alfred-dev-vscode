@@ -1,6 +1,7 @@
 ---
 name: incident-response
 description: "Usar ante un incidente en producción: triaje, mitigación, causa raíz y postmortem. También: caída, error crítico, brecha, degradación de servicio, RCA."
+disable-model-invocation: true
 ---
 
 # Respuesta ante incidentes
@@ -33,6 +34,8 @@ triaje. Artefacto final: `docs/project/incidents/YYYY-MM-DD-<slug>.md`.
 
 Incluye: fecha, severidad, duración, impacto, cronología, causa raíz,
 acciones correctivas con responsable y fecha, acciones preventivas, lecciones.
+Plantilla: `docs/project/incidents/YYYY-MM-DD-slug.md`; los criterios de
+éxito del postmortem y los responsables de fase viven en esa plantilla.
 
 ## Qué NO hacer
 
