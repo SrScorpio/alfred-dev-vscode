@@ -9,6 +9,7 @@
 
 # Explicit exclusions for generated and non-runtime files
 docs/
+odd/
 .ralph/
 .vscode/
 .github/

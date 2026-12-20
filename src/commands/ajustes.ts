@@ -56,8 +56,8 @@ export function getAjustesQuickPickItems(state: AjustesState): AjustesQuickPickI
     },
     {
       id: 'model-profile',
-      label: 'Perfil de modelo',
-      description: 'luna / terra / sol (ajuste global)',
+      label: 'Perfil de modelo (preferencia de interfaz)',
+      description: 'luna / terra / sol (ajuste global; preferencia de interfaz, no modifica los modelos de los agentes)',
       command: 'alfred-dev.selectModelProfile',
     },
     {

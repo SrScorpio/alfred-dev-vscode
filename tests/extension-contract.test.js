@@ -235,3 +235,131 @@ test('SECURITY.md publica versiones soportadas y plazos de 24/72 h', () => {
   assert.match(security, /NIS2/);
   assert.match(incidents, /YYYY-MM-DD-<slug>/);
 });
+
+test('refreshStatus refresca el proveedor de estado y avisa al usuario', () => {
+  const Module = require('node:module');
+  const vscodeStub = {
+    EventEmitter: class {
+      constructor() {
+        this.listeners = [];
+        this.event = (listener) => {
+          this.listeners.push(listener);
+          return { dispose() {} };
+        };
+      }
+      fire(value) {
+        this.listeners.forEach((listener) => listener(value));
+      }
+    },
+    TreeItem: class {},
+    TreeItemCollapsibleState: { None: 0, Collapsed: 1, Expanded: 2 },
+    ThemeIcon: class {},
+    Uri: {
+      parse: (value) => ({ fsPath: value, toString: () => value }),
+      file: (value) => ({ fsPath: value }),
+    },
+    window: {
+      showInformationMessage: async () => {},
+      showErrorMessage: async () => {},
+      showQuickPick: async () => {},
+      showInputBox: async () => {},
+      showWarningMessage: async () => {},
+      registerTreeDataProvider: () => ({ dispose() {} }),
+      createOutputChannel: () => ({ appendLine() {}, show() {}, dispose() {} }),
+    },
+    workspace: {
+      workspaceFolders: [],
+      isTrusted: true,
+      getConfiguration: () => ({
+        get: (_key, defaultValue) => defaultValue,
+        update: async () => {},
+        inspect: () => ({}),
+      }),
+      onDidChangeConfiguration: () => ({ dispose() {} }),
+      onDidGrantWorkspaceTrust: () => ({ dispose() {} }),
+    },
+    commands: {
+      registerCommand: () => ({ dispose() {} }),
+      executeCommand: async () => {},
+    },
+    extensions: {
+      getExtension: () => undefined,
+      onDidChange: () => ({ dispose() {} }),
+    },
+    env: { openExternal: async () => {} },
+    lm: { selectChatModels: async () => [] },
+    ConfigurationTarget: { Global: 1, Workspace: 2 },
+    MarkdownString: class {},
+    DiagnosticSeverity: { Error: 0, Warning: 1 },
+  };
+  const originalLoad = Module._load;
+  Module._load = function mockVscode(request, parent, isMain) {
+    if (request === 'vscode') {
+      return vscodeStub;
+    }
+    return originalLoad.call(this, request, parent, isMain);
+  };
+  let commandsModule;
+  try {
+    commandsModule = require('../out/commands/index.js');
+  } finally {
+    Module._load = originalLoad;
+  }
+
+  assert.equal(typeof commandsModule.refreshStatus, 'function');
+
+  const calls = [];
+  commandsModule.refreshStatus({
+    refresh: () => {
+      calls.push('refresh');
+    },
+    showInformation: (message) => {
+      calls.push(message);
+    },
+  });
+
+  assert.deepEqual(calls, ['refresh', 'Estado de Alfred Dev actualizado.']);
+});
+
+test('el perfil de modelo se etiqueta como preferencia de interfaz sin efecto en agentes', () => {
+  const commands = readRepositoryFile('src/commands/index.ts');
+  const ajustes = readRepositoryFile('src/commands/ajustes.ts');
+  const readme = readRepositoryFile('README.md');
+
+  assert.match(commands, /preferencia de interfaz; no modifica los modelos de los agentes/);
+  assert.match(ajustes, /preferencia de interfaz/);
+  assert.match(ajustes, /no modifica los modelos de los agentes/);
+  assert.match(readme, /preferencia de interfaz; no modifica los modelos de los agentes/);
+});
+
+test('incident-response y pr-workflow desactivan la invocación por modelo como en Claude', () => {
+  assert.match(
+    readRepositoryFile('skills/core/incident-response/SKILL.md'),
+    /^disable-model-invocation:\s*true$/m,
+  );
+  assert.match(
+    readRepositoryFile('skills/core/pr-workflow/SKILL.md'),
+    /^disable-model-invocation:\s*true$/m,
+  );
+});
+
+test('el Disposable del TreeView entra en context.subscriptions', () => {
+  const extension = readRepositoryFile('src/extension.ts');
+
+  assert.match(
+    extension,
+    /context\.subscriptions\.push\([\s\S]*?registerTreeDataProvider\('alfred-dev-status'/,
+  );
+});
+
+test('README y docs/vsix.md declaran el catálogo real del VSIX y la copia canónica', () => {
+  const readme = readRepositoryFile('README.md');
+  const vsix = readRepositoryFile('docs/vsix.md');
+
+  assert.match(readme, /`lucius`.*Luna → Grok 4\.6 → GLM/);
+  assert.doesNotMatch(readme, /El VSIX instala los agentes solo\./);
+  assert.match(readme, /canónica para este port/);
+  assert.match(vsix, /catalog\//);
+  assert.match(vsix, /stage-catalog\.js/);
+  assert.doesNotMatch(vsix, /contiene únicamente:/);
+});

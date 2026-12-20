@@ -2,7 +2,8 @@
  * Catálogo y tipos del selector global de perfiles de modelo.
  *
  * Expone los valores que puede guardar la configuración de VS Code y prepara
- * sus elementos de QuickPick. No modifica los arrays `model` de los agentes;
+ * sus elementos de QuickPick. Es una preferencia de interfaz; no modifica
+ * los modelos de los agentes (`modelProfile` no reescribe sus arrays `model`).
  * `commands/index` consume este módulo al abrir el selector.
  *
  * @module commands/modelProfiles

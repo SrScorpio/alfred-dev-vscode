@@ -39,7 +39,9 @@ export function activate(context: vscode.ExtensionContext) {
   console.log('Alfred Dev extension is now active!');
 
   const statusTreeProvider = new StatusTreeProvider();
-  vscode.window.registerTreeDataProvider('alfred-dev-status', statusTreeProvider);
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider('alfred-dev-status', statusTreeProvider),
+  );
 
   const isMemoryEnabled = () => vscode.workspace.getConfiguration('alfred-dev.memory').get<boolean>('enabled', false);
   const memoryPath = path.join(context.globalStorageUri.fsPath, 'memory.json');
