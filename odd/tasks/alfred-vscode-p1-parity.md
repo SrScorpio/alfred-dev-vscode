@@ -30,7 +30,7 @@ Usuario: «crea los cambios que creas necesarios… todo en una nueva rama» (so
 - `install.ps1`: no ejecutado (sin `pwsh` en la máquina); pendiente de prueba en Windows/pwsh antes de release. No se declara verificado en ejecución.
 - RDD: `gentle-ai` no está en PATH (`command not found` en `review mode status` y `review assess`) → assess no disponible, tratado como tier alto/no cerrado según protocolo. Mitigación: auto-verificación del writer (RED/GREEN + worktree limpio) más re-ejecución completa del padre. Sin lifecycle de review iniciado por esta vía.
 - Diferido (sin cambio, con razón): `activationEvents` (no verificable offline), cableado real de `modelProfile`, generación cross-repo de instrucciones globales, literal de versión en `src/extension.ts`.
-- Entrega: push y PR quedan como decisión humana; cuando se haga, este documento se actualiza con la URL del PR.
+- Entrega: rama subida y PR creado por autorización del usuario — https://github.com/SrScorpio/alfred-dev-vscode/pull/65 (único PR, ~355 líneas ≤ presupuesto 400 de chained-pr). Merge: decisión humana.
 
 ## Ruta y límites
 - Ruta: delegated direct — un único writer (T1–T5 tocan 10+ ficheros no triviales; dispara el writer trigger). Sin writers paralelos.
